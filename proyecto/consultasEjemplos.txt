@@ -1,0 +1,9 @@
+La base es https://api.rawg.io/api/ y le añades el recurso. Ejemplos:
+
+Lista de juegos: /games?key=TU_KEY
+Buscar por nombre: /games?key=TU_KEY&search=zelda
+Mejor valorados: /games?key=TU_KEY&ordering=-rating
+Filtrar por Metacritic: /games?key=TU_KEY&metacritic=80,100
+Por rango de fechas: /games?key=TU_KEY&dates=2024-01-01,2024-12-31
+Lista de plataformas: /platforms?key=TU_KEY
+Detalle de un juego: /games/{id}?key=TU_KEY
