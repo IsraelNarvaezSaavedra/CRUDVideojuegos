@@ -12,12 +12,11 @@ juego a la bd y luego fuera aparte una opcion de crear manualmente el juego*/
 
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
-  
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-     debugShowCheckedModeBanner: false,
+      debugShowCheckedModeBanner: false,
       title: 'CRUD de videojuegos',
       theme: ThemeData(
         useMaterial3: true,
@@ -30,4 +29,18 @@ class MainApp extends StatelessWidget {
       home: const PantallaPrincipal(),
     );
   }
+}
+
+class PantallaPrincipal extends StatefulWidget {
+  const PantallaPrincipal({super.key});
+
+  @override
+  State<PantallaPrincipal> createState() => _PantallaPrincipal();
+}
+
+class _PantallaPrincipal extends State<PantallaPrincipal>{
+  List<Map<String, dynamic>> juegos = [];
+  bool cargando = false;
+
+  Future<>
 }
