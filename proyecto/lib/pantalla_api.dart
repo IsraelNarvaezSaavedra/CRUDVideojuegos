@@ -47,7 +47,7 @@ class _PantallaApi extends State<PantallaApi> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudieron cargar los juegos: $e')),
+        SnackBar(content: Text('No se pudieron cargar los juegos')),
       );
     } finally {
       if (mounted) {
@@ -105,7 +105,7 @@ class _PantallaApi extends State<PantallaApi> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CRUD de videojuegos'),
+        title: const Text('API de Videojuegos'),
         centerTitle: false,
         backgroundColor: const Color(0xFF0F172A),
       ),

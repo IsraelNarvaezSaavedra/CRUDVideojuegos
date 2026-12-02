@@ -29,7 +29,7 @@ class RawgService {
         'La petición ha tardado demasiado. Inténtalo de nuevo.',
       );
     } catch (e) {
-      throw Exception('No se han podido cargar los juegos ${e.toString()}');
+      throw Exception('No se han podido cargar los juegos');
     }
   }
 }
