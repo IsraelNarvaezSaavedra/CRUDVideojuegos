@@ -7,7 +7,7 @@ import 'package:proyecto/models/game.dart';
 
 class RawgService {
   final String baseUrl =
-      "https://api.rawg.io/api/games?key=${dotenv.env['RAWG_API_KEY']}";
+      "https://api.rawg.io/api/games?key=${dotenv.env['RAWG_API_KEY']}&page_size=40";
 
   Future<List<Game>> getAllGames() async {
     try {
