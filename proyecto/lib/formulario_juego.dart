@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:proyecto/models/game.dart';
 import 'package:proyecto/repositories/game_repository.dart';
 
+import 'services/imagen_service.dart';
+
 class FormularioJuego extends StatefulWidget {
   final GameRepository repository;
   final Game? game; // null = crear, con valor = editar
@@ -13,9 +15,11 @@ class FormularioJuego extends StatefulWidget {
 
 class _FormularioJuegoState extends State<FormularioJuego> {
   final formKey = GlobalKey<FormState>();
+  final ImagenService servicioImg = ImagenService();
   late TextEditingController nombreCtrl;
   late TextEditingController notaCtrl;
   late TextEditingController comentarioCtrl;
+  late TextEditingController backgroundCtrl;
   late EstadoJuego estado;
 
   @override
@@ -25,6 +29,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
     nombreCtrl = TextEditingController(text: g?.name ?? '');
     notaCtrl = TextEditingController(text: g?.notaPersonal?.toString() ?? '');
     comentarioCtrl = TextEditingController(text: g?.comentario ?? '');
+    backgroundCtrl = TextEditingController(text: g?.backgroundImage ?? '');
     estado = g?.estado ?? EstadoJuego.pendiente;
   }
 
@@ -33,14 +38,16 @@ class _FormularioJuegoState extends State<FormularioJuego> {
     nombreCtrl.dispose();
     notaCtrl.dispose();
     comentarioCtrl.dispose();
+    backgroundCtrl.dispose();
     super.dispose();
   }
 
   Future<void> guardar() async {
     if (!formKey.currentState!.validate()) return;
     final String nombre = nombreCtrl.text.trim();
-    final String? comentario = comentarioCtrl.text;
+    final String comentario = comentarioCtrl.text;
     final double? nota = double.tryParse(notaCtrl.text.replaceAll(',', '.'));
+    final String background = backgroundCtrl.text;
 
     if (widget.game == null) {
       Game g = Game(
@@ -49,6 +56,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
         notaPersonal: nota,
         estado: estado,
         comentario: comentario,
+        backgroundImage: background,
       );
       await widget.repository.saveGame(g);
     } else {
@@ -58,11 +66,17 @@ class _FormularioJuegoState extends State<FormularioJuego> {
           comentario: comentario,
           notaPersonal: nota,
           estado: estado,
+          backgroundImage: background,
         ),
       );
     }
     if (!mounted) return;
     Navigator.of(context).pop();
+  }
+
+  Future<void> seleccionarImagen() async {
+    final bytes = await servicioImg.seleccionarImagen();
+    if (bytes == null || !mounted) return;
   }
 
   @override
@@ -108,7 +122,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
                 },
               ),
               DropdownButtonFormField<EstadoJuego>(
-                value: estado,
+                initialValue: estado,
                 decoration: const InputDecoration(labelText: 'Estado'),
                 items: EstadoJuego.values.map((e) {
                   return DropdownMenuItem(value: e, child: Text(e.name));
@@ -130,6 +144,20 @@ class _FormularioJuegoState extends State<FormularioJuego> {
                   return null;
                 },
               ),
+              const SizedBox(height: 20),
+              if (widget.game?.backgroundImage == null ||
+                  widget.game!.backgroundImage!.isEmpty)
+                ElevatedButton.icon(
+                  onPressed: seleccionarImagen,
+                  icon: const Icon(Icons.folder_open),
+                  label: const Text('Seleccionar JPEG'),
+                )
+              else
+                TextFormField(
+                  controller: backgroundCtrl,
+                  decoration: const InputDecoration(labelText: 'Caratula'),
+                ),
+
               const SizedBox(height: 20),
               FilledButton(onPressed: guardar, child: const Text('Guardar')),
             ],

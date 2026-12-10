@@ -7,10 +7,13 @@ environment:
   sdk: ^3.13.7
 
 dependencies:
+  file_saver: ^0.7.0
   flutter:
     sdk: flutter
   flutter_dotenv: ^6.0.2
   http: ^1.6.0
+  image: ^4.13.1
+  image_picker: ^1.2.4
   path: ^1.9.1
   path_provider: ^2.1.6
   sembast: ^3.10.1
