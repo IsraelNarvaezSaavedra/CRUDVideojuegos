@@ -137,12 +137,19 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
                   children: juegos.map((juego) {
                     return Card(
                       child: ListTile(
-                        leading: Image.network(
-                          juego.backgroundImage ?? "https://cdn-icons-png.flaticon.com/512/5220/5220262.png",
-                          width: 100,
-                          height: 100,
-                          fit: BoxFit.cover,
-                        ),
+                        leading: juego.imagenPC != null
+                            ? Image.memory(
+                                juego.imagenPC!,
+                                width: 100,
+                                height: 100,
+                                fit: BoxFit.cover,
+                              )
+                            : Image.network(
+                                juego.backgroundImage ?? "https://cdn-icons-png.flaticon.com/512/5220/5220262.png",
+                                width: 100,
+                                height: 100,
+                                fit: BoxFit.cover,
+                              ),
                         title: Text(juego.name),
                         subtitle: Text(
                           "${juego.estado.name}; Lanzado en: ${juego.released ?? "Unk"}; Comentario: ${juego.comentario ?? "Unk"}; Tu nota: ${juego.notaPersonal ?? "Unk"}/10; Nota general: ${juego.rating ?? "Unk"}/${Game.maxRating}",

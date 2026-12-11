@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+import 'dart:convert';
+
 enum EstadoJuego { pendiente, jugando, completado }
 
 class Game {
@@ -11,6 +14,7 @@ class Game {
   final EstadoJuego estado;
   final double? notaPersonal;
   final String? comentario;
+  final Uint8List? imagenPC;
 
   const Game({
     required this.id,
@@ -21,6 +25,7 @@ class Game {
     this.estado = EstadoJuego.pendiente,
     this.notaPersonal,
     this.comentario,
+    this.imagenPC,
   });
 
   Game copyWith({
@@ -32,6 +37,7 @@ class Game {
     EstadoJuego? estado,
     double? notaPersonal,
     String? comentario,
+    Uint8List? imagenPC,
   }) {
     return Game(
       id: id ?? this.id,
@@ -42,10 +48,18 @@ class Game {
       estado: estado ?? this.estado,
       notaPersonal: notaPersonal ?? this.notaPersonal,
       comentario: comentario ?? this.comentario,
+      imagenPC: imagenPC ?? this.imagenPC,
     );
   }
 
   factory Game.fromJson(Map<String, dynamic> json) {
+    Uint8List? bytes;
+    final rawImagen = json['imagen_pc'];
+    if (rawImagen is List) {//Para que no pete cuando imagen_pc sea null
+      bytes = Uint8List.fromList(rawImagen.cast<int>());
+    } else if (rawImagen is String && rawImagen.isNotEmpty) {
+      bytes = base64Decode(rawImagen);
+    }
     return Game(
       id: json['id'] as int,
       name: json['name'] as String,
@@ -58,6 +72,7 @@ class Game {
       ),
       notaPersonal: (json['nota_personal'] as num?)?.toDouble(),
       comentario: json['comentario'] as String?,
+      imagenPC: bytes,
     );
   }
 
@@ -71,8 +86,7 @@ class Game {
       'estado': estado.name,
       'nota_personal': notaPersonal,
       'comentario': comentario,
+      'imagen_pc': imagenPC != null ? base64Encode(imagenPC!) : null,
     };
   }
-
-  
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:proyecto/models/game.dart';
 import 'package:proyecto/repositories/game_repository.dart';
@@ -16,6 +18,8 @@ class FormularioJuego extends StatefulWidget {
 class _FormularioJuegoState extends State<FormularioJuego> {
   final formKey = GlobalKey<FormState>();
   final ImagenService servicioImg = ImagenService();
+  Uint8List? imagenPC;
+  String? imagenEnlc;
   late TextEditingController nombreCtrl;
   late TextEditingController notaCtrl;
   late TextEditingController comentarioCtrl;
@@ -31,6 +35,8 @@ class _FormularioJuegoState extends State<FormularioJuego> {
     comentarioCtrl = TextEditingController(text: g?.comentario ?? '');
     backgroundCtrl = TextEditingController(text: g?.backgroundImage ?? '');
     estado = g?.estado ?? EstadoJuego.pendiente;
+    imagenEnlc = widget.game?.backgroundImage ?? '';
+    imagenPC = widget.game?.imagenPC;
   }
 
   @override
@@ -48,6 +54,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
     final String comentario = comentarioCtrl.text;
     final double? nota = double.tryParse(notaCtrl.text.replaceAll(',', '.'));
     final String background = backgroundCtrl.text;
+    final Uint8List? imagen_pc = imagenPC;
 
     if (widget.game == null) {
       Game g = Game(
@@ -57,6 +64,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
         estado: estado,
         comentario: comentario,
         backgroundImage: background,
+        imagenPC: imagen_pc
       );
       await widget.repository.saveGame(g);
     } else {
@@ -67,6 +75,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
           notaPersonal: nota,
           estado: estado,
           backgroundImage: background,
+          imagenPC: imagen_pc,
         ),
       );
     }
@@ -75,8 +84,11 @@ class _FormularioJuegoState extends State<FormularioJuego> {
   }
 
   Future<void> seleccionarImagen() async {
-    final bytes = await servicioImg.seleccionarImagen();
-    if (bytes == null || !mounted) return;
+    Uint8List? img = await servicioImg.seleccionarImagen();
+    if (img == null || !mounted) return;
+    setState(() {
+      imagenPC = img;
+    });
   }
 
   @override
@@ -145,18 +157,41 @@ class _FormularioJuegoState extends State<FormularioJuego> {
                 },
               ),
               const SizedBox(height: 20),
+
               if (widget.game?.backgroundImage == null ||
-                  widget.game!.backgroundImage!.isEmpty)
+                  widget.game!.backgroundImage!.isEmpty) ...[
+                if (imagenPC != null)
+                  Image.memory(
+                    imagenPC!,
+                    width: 360,
+                    height: 360,
+                    fit: BoxFit.cover,
+                  ),
+                const SizedBox(height: 20),
                 ElevatedButton.icon(
                   onPressed: seleccionarImagen,
                   icon: const Icon(Icons.folder_open),
                   label: const Text('Seleccionar JPEG'),
-                )
-              else
+                ),
+              ] else ...[
+                Image.network(
+                  (imagenEnlc == null || imagenEnlc!.isEmpty)
+                      ? "https://cdn-icons-png.flaticon.com/512/17003/17003579.png"
+                      : imagenEnlc!,
+                  width: 360,
+                  height: 360,
+                  //fit: BoxFit.cover,
+                ),
                 TextFormField(
                   controller: backgroundCtrl,
+                  onChanged: (value) {
+                    setState(() {
+                      imagenEnlc = value;
+                    });
+                  },
                   decoration: const InputDecoration(labelText: 'Caratula'),
                 ),
+              ],
 
               const SizedBox(height: 20),
               FilledButton(onPressed: guardar, child: const Text('Guardar')),
