@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:proyecto/models/game.dart';
 import 'package:proyecto/repositories/game_repository.dart';
+import 'package:image/image.dart' as img;
 
 import 'services/imagen_service.dart';
 
@@ -20,6 +21,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
   final ImagenService servicioImg = ImagenService();
   Uint8List? imagenPC;
   String? imagenEnlc;
+  String? datosImagen;
   late TextEditingController nombreCtrl;
   late TextEditingController notaCtrl;
   late TextEditingController comentarioCtrl;
@@ -37,6 +39,13 @@ class _FormularioJuegoState extends State<FormularioJuego> {
     estado = g?.estado ?? EstadoJuego.pendiente;
     imagenEnlc = widget.game?.backgroundImage ?? '';
     imagenPC = widget.game?.imagenPC;
+    final bytes = imagenPC;
+    if (bytes != null && bytes.isNotEmpty) {
+      final formato = img.findFormatForData(bytes).name;
+      final d = servicioImg.decodificarJpeg(bytes);
+      //datosImagen = "${d?.width} x ${d?.height} Extension: $formato";
+      datosImagen = "${d?.width} x ${d?.height}";
+    }
   }
 
   @override
@@ -64,7 +73,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
         estado: estado,
         comentario: comentario,
         backgroundImage: background,
-        imagenPC: imagen_pc
+        imagenPC: imagen_pc,
       );
       await widget.repository.saveGame(g);
     } else {
@@ -83,12 +92,51 @@ class _FormularioJuegoState extends State<FormularioJuego> {
     Navigator.of(context).pop();
   }
 
+  void error() {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Error imagen corrupta')));
+  }
+
+  // void pasarImagenAPng() {
+  //   final bytes = imagenPC;
+  //   if (bytes == null) return;
+  //
+  //   final imagen = servicioImg.decodificarJpeg(bytes);
+  //   if (imagen == null) {
+  //     error();
+  //     return;
+  //   }
+  //
+  //   final png = servicioImg.convertirAPng(imagen);
+  //   final formato = img.findFormatForData(png).name;
+  //   setState(() {
+  //     imagenPC = png;
+  //     datosImagen = "${imagen.width} x ${imagen.height} Extension: $formato";
+  //   });
+  // }
+
   Future<void> seleccionarImagen() async {
-    Uint8List? img = await servicioImg.seleccionarImagen();
-    if (img == null || !mounted) return;
-    setState(() {
-      imagenPC = img;
-    });
+    Uint8List? imge = await servicioImg.seleccionarImagen();
+
+    if (imge == null || !mounted) return;
+    try {
+      final datos = servicioImg.decodificarJpeg(imge);
+      if (datos == null || !mounted) return;
+      final redimensionada = servicioImg.redimensionar(datos);
+      final formato = img.findFormatForData(imge).name;
+      setState(() {
+        imagenPC = servicioImg.codificarImage(redimensionada);
+        //datosImagen = "${redimensionada.width} x ${redimensionada.height} Extension: $formato";
+        datosImagen = "${redimensionada.width} x ${redimensionada.height}";
+      });
+    } on FormatException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('El archivo seleccionado no es una imagen válida'),
+        ),
+      );
+    }
   }
 
   @override
@@ -161,12 +209,14 @@ class _FormularioJuegoState extends State<FormularioJuego> {
               if (widget.game?.backgroundImage == null ||
                   widget.game!.backgroundImage!.isEmpty) ...[
                 if (imagenPC != null)
-                  Image.memory(
-                    imagenPC!,
-                    width: 360,
-                    height: 360,
-                    fit: BoxFit.cover,
-                  ),
+                  Image.memory(imagenPC!, width: 360, height: 360),
+                Text(datosImagen ?? ""),
+                //const SizedBox(height: 20),
+                // ElevatedButton.icon(
+                //   onPressed: imagenPC == null ? null : pasarImagenAPng,
+                //   icon: const Icon(Icons.folder_copy_rounded),
+                //   label: const Text('Pasar a PNG'),
+                // ),
                 const SizedBox(height: 20),
                 ElevatedButton.icon(
                   onPressed: seleccionarImagen,
@@ -180,7 +230,6 @@ class _FormularioJuegoState extends State<FormularioJuego> {
                       : imagenEnlc!,
                   width: 360,
                   height: 360,
-                  //fit: BoxFit.cover,
                 ),
                 TextFormField(
                   controller: backgroundCtrl,
