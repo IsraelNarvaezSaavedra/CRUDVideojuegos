@@ -1,13 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:image/image.dart' as img;
 import 'package:proyecto/models/game.dart';
 import 'package:proyecto/repositories/game_repository.dart';
-<<<<<<< HEAD:proyecto/lib/formulario_juego.dart
-import 'package:image/image.dart' as img;
-=======
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
->>>>>>> f1cbe8f (he añadido las imagenes, falta terminar lo de los errores y mostrar el estado del video en cada momento):proyecto/lib/screens/formulario_juego.dart
 
 import '../services/imagen_service.dart';
 
@@ -42,21 +39,17 @@ class _FormularioJuegoState extends State<FormularioJuego> {
     comentarioCtrl = TextEditingController(text: g?.comentario ?? '');
     backgroundCtrl = TextEditingController(text: g?.backgroundImage ?? '');
     estado = g?.estado ?? EstadoJuego.pendiente;
-<<<<<<< HEAD:proyecto/lib/formulario_juego.dart
-    imagenEnlc = widget.game?.backgroundImage ?? '';
-    imagenPC = widget.game?.imagenPC;
+    imagenEnlc = g?.backgroundImage ?? '';
+    imagenPC = g?.imagenPC;
+    idVideoCtrl = TextEditingController(text: g?.idVideo ?? '');
+
     final bytes = imagenPC;
     if (bytes != null && bytes.isNotEmpty) {
       final formato = img.findFormatForData(bytes).name;
       final d = servicioImg.decodificarJpeg(bytes);
-      //datosImagen = "${d?.width} x ${d?.height} Extension: $formato";
+      // datosImagen = "${d?.width} x ${d?.height} Extension: $formato";
       datosImagen = "${d?.width} x ${d?.height}";
     }
-=======
-    imagenEnlc = g?.backgroundImage ?? '';
-    imagenPC = g?.imagenPC;
-    idVideoCtrl = TextEditingController(text: g?.idVideo ?? '');
->>>>>>> f1cbe8f (he añadido las imagenes, falta terminar lo de los errores y mostrar el estado del video en cada momento):proyecto/lib/screens/formulario_juego.dart
   }
 
   @override
@@ -76,8 +69,8 @@ class _FormularioJuegoState extends State<FormularioJuego> {
     final double? nota = double.tryParse(notaCtrl.text.replaceAll(',', '.'));
     final String background = backgroundCtrl.text;
     final Uint8List? imagen_pc = imagenPC;
-    String? idVideo = idVideoCtrl.text.trim();//enlace
-    idVideo = YoutubePlayerController.convertUrlToId(idVideo);//id
+    String? idVideo = idVideoCtrl.text.trim(); // enlace
+    idVideo = YoutubePlayerController.convertUrlToId(idVideo); // id
 
     if (widget.game == null) {
       Game g = Game(
@@ -88,10 +81,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
         comentario: comentario,
         backgroundImage: background,
         imagenPC: imagen_pc,
-<<<<<<< HEAD:proyecto/lib/formulario_juego.dart
-=======
         idVideo: idVideo,
->>>>>>> f1cbe8f (he añadido las imagenes, falta terminar lo de los errores y mostrar el estado del video en cada momento):proyecto/lib/screens/formulario_juego.dart
       );
       await widget.repository.saveGame(g);
     } else {
@@ -116,24 +106,6 @@ class _FormularioJuegoState extends State<FormularioJuego> {
         .showSnackBar(const SnackBar(content: Text('Error imagen corrupta')));
   }
 
-  // void pasarImagenAPng() {
-  //   final bytes = imagenPC;
-  //   if (bytes == null) return;
-  //
-  //   final imagen = servicioImg.decodificarJpeg(bytes);
-  //   if (imagen == null) {
-  //     error();
-  //     return;
-  //   }
-  //
-  //   final png = servicioImg.convertirAPng(imagen);
-  //   final formato = img.findFormatForData(png).name;
-  //   setState(() {
-  //     imagenPC = png;
-  //     datosImagen = "${imagen.width} x ${imagen.height} Extension: $formato";
-  //   });
-  // }
-
   Future<void> seleccionarImagen() async {
     Uint8List? imge = await servicioImg.seleccionarImagen();
 
@@ -145,7 +117,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
       final formato = img.findFormatForData(imge).name;
       setState(() {
         imagenPC = servicioImg.codificarImage(redimensionada);
-        //datosImagen = "${redimensionada.width} x ${redimensionada.height} Extension: $formato";
+        // datosImagen = "${redimensionada.width} x ${redimensionada.height} Extension: $formato";
         datosImagen = "${redimensionada.width} x ${redimensionada.height}";
       });
     } on FormatException {
@@ -224,18 +196,11 @@ class _FormularioJuegoState extends State<FormularioJuego> {
                 },
               ),
               const SizedBox(height: 20),
-
               if (widget.game?.backgroundImage == null ||
                   widget.game!.backgroundImage!.isEmpty) ...[
                 if (imagenPC != null)
                   Image.memory(imagenPC!, width: 360, height: 360),
                 Text(datosImagen ?? ""),
-                //const SizedBox(height: 20),
-                // ElevatedButton.icon(
-                //   onPressed: imagenPC == null ? null : pasarImagenAPng,
-                //   icon: const Icon(Icons.folder_copy_rounded),
-                //   label: const Text('Pasar a PNG'),
-                // ),
                 const SizedBox(height: 20),
                 ElevatedButton.icon(
                   onPressed: seleccionarImagen,
@@ -260,7 +225,6 @@ class _FormularioJuegoState extends State<FormularioJuego> {
                   decoration: const InputDecoration(labelText: 'Caratula'),
                 ),
               ],
-
               TextFormField(
                 controller: idVideoCtrl,
                 decoration: const InputDecoration(
@@ -280,7 +244,6 @@ class _FormularioJuegoState extends State<FormularioJuego> {
                   return null;
                 },
               ),
-
               const SizedBox(height: 20),
               FilledButton(onPressed: guardar, child: const Text('Guardar')),
             ],
