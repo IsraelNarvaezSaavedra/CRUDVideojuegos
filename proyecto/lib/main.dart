@@ -7,9 +7,10 @@ import 'package:sembast/sembast_io.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:proyecto/models/game.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
-import 'formulario_juego.dart';
-import 'pantalla_api.dart';
+import 'screens/formulario_juego.dart';
+import 'screens/pantalla_api.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -57,8 +58,10 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
   @override
   void initState() {
     super.initState();
-    juegosStream = widget.repository.listenList(); // se crea UNA vez
+    juegosStream = widget.repository.listenList(); // se crea UNA vez     
   }
+
+
 
   Future<void> confirmarBorrado(Game juego) async {
     final confirmado = await showDialog<bool>(
@@ -155,9 +158,54 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
                           "${juego.estado.name}; Lanzado en: ${juego.released ?? "Unk"}; Comentario: ${juego.comentario ?? "Unk"}; Tu nota: ${juego.notaPersonal ?? "Unk"}/10; Nota general: ${juego.rating ?? "Unk"}/${Game.maxRating}",
                         ),
                         onTap: () => abrirFormulario(juego),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete),
-                          onPressed: () => confirmarBorrado(juego),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (juego.idVideo != null &&
+                                juego.idVideo!.isNotEmpty)
+                              (IconButton(
+                                icon: const Icon(Icons.play_arrow_rounded),
+                                onPressed: () async {
+                                  final controllerYT =
+                                      YoutubePlayerController.fromVideoId(
+                                        videoId: juego.idVideo!,
+                                        autoPlay: true,
+                                        params: const YoutubePlayerParams(
+                                          showFullscreenButton: true,
+                                        ),
+                                      );
+                                  try {
+                                    await showDialog(
+                                      context: context,
+                                      builder: (context) => Dialog(
+                                        backgroundColor: Colors.black,
+                                        child: AspectRatio(
+                                          aspectRatio: 16 / 9,
+                                          child: YoutubePlayer(
+                                            controller: controllerYT,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  } catch (e) {
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Error al abrir el reproductor.',
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                  await controllerYT.pauseVideo();
+                                  await controllerYT.close();
+                                },
+                              )),
+                            IconButton(
+                              icon: const Icon(Icons.delete),
+                              onPressed: () => confirmarBorrado(juego),
+                            ),
+                          ],
                         ),
                       ),
                     );

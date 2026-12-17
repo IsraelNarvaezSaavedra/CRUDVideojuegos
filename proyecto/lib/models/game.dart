@@ -15,6 +15,7 @@ class Game {
   final double? notaPersonal;
   final String? comentario;
   final Uint8List? imagenPC;
+  final String? idVideo;
 
   const Game({
     required this.id,
@@ -26,6 +27,7 @@ class Game {
     this.notaPersonal,
     this.comentario,
     this.imagenPC,
+    this.idVideo,
   });
 
   Game copyWith({
@@ -38,6 +40,7 @@ class Game {
     double? notaPersonal,
     String? comentario,
     Uint8List? imagenPC,
+    String? idVideo,
   }) {
     return Game(
       id: id ?? this.id,
@@ -49,13 +52,15 @@ class Game {
       notaPersonal: notaPersonal ?? this.notaPersonal,
       comentario: comentario ?? this.comentario,
       imagenPC: imagenPC ?? this.imagenPC,
+      idVideo: idVideo ?? this.idVideo,
     );
   }
 
   factory Game.fromJson(Map<String, dynamic> json) {
     Uint8List? bytes;
     final rawImagen = json['imagen_pc'];
-    if (rawImagen is List) {//Para que no pete cuando imagen_pc sea null
+    if (rawImagen is List) {
+      //Para que no pete cuando imagen_pc sea null
       bytes = Uint8List.fromList(rawImagen.cast<int>());
     } else if (rawImagen is String && rawImagen.isNotEmpty) {
       bytes = base64Decode(rawImagen);
@@ -73,6 +78,7 @@ class Game {
       notaPersonal: (json['nota_personal'] as num?)?.toDouble(),
       comentario: json['comentario'] as String?,
       imagenPC: bytes,
+      idVideo: json['id_video'] as String?,
     );
   }
 
@@ -87,6 +93,7 @@ class Game {
       'nota_personal': notaPersonal,
       'comentario': comentario,
       'imagen_pc': imagenPC != null ? base64Encode(imagenPC!) : null,
+      'id_video': idVideo,
     };
   }
 }

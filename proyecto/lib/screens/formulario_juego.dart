@@ -3,9 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:proyecto/models/game.dart';
 import 'package:proyecto/repositories/game_repository.dart';
+<<<<<<< HEAD:proyecto/lib/formulario_juego.dart
 import 'package:image/image.dart' as img;
+=======
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+>>>>>>> f1cbe8f (he añadido las imagenes, falta terminar lo de los errores y mostrar el estado del video en cada momento):proyecto/lib/screens/formulario_juego.dart
 
-import 'services/imagen_service.dart';
+import '../services/imagen_service.dart';
 
 class FormularioJuego extends StatefulWidget {
   final GameRepository repository;
@@ -27,6 +31,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
   late TextEditingController comentarioCtrl;
   late TextEditingController backgroundCtrl;
   late EstadoJuego estado;
+  late TextEditingController idVideoCtrl;
 
   @override
   void initState() {
@@ -37,6 +42,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
     comentarioCtrl = TextEditingController(text: g?.comentario ?? '');
     backgroundCtrl = TextEditingController(text: g?.backgroundImage ?? '');
     estado = g?.estado ?? EstadoJuego.pendiente;
+<<<<<<< HEAD:proyecto/lib/formulario_juego.dart
     imagenEnlc = widget.game?.backgroundImage ?? '';
     imagenPC = widget.game?.imagenPC;
     final bytes = imagenPC;
@@ -46,6 +52,11 @@ class _FormularioJuegoState extends State<FormularioJuego> {
       //datosImagen = "${d?.width} x ${d?.height} Extension: $formato";
       datosImagen = "${d?.width} x ${d?.height}";
     }
+=======
+    imagenEnlc = g?.backgroundImage ?? '';
+    imagenPC = g?.imagenPC;
+    idVideoCtrl = TextEditingController(text: g?.idVideo ?? '');
+>>>>>>> f1cbe8f (he añadido las imagenes, falta terminar lo de los errores y mostrar el estado del video en cada momento):proyecto/lib/screens/formulario_juego.dart
   }
 
   @override
@@ -54,6 +65,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
     notaCtrl.dispose();
     comentarioCtrl.dispose();
     backgroundCtrl.dispose();
+    idVideoCtrl.dispose();
     super.dispose();
   }
 
@@ -64,6 +76,8 @@ class _FormularioJuegoState extends State<FormularioJuego> {
     final double? nota = double.tryParse(notaCtrl.text.replaceAll(',', '.'));
     final String background = backgroundCtrl.text;
     final Uint8List? imagen_pc = imagenPC;
+    String? idVideo = idVideoCtrl.text.trim();//enlace
+    idVideo = YoutubePlayerController.convertUrlToId(idVideo);//id
 
     if (widget.game == null) {
       Game g = Game(
@@ -74,6 +88,10 @@ class _FormularioJuegoState extends State<FormularioJuego> {
         comentario: comentario,
         backgroundImage: background,
         imagenPC: imagen_pc,
+<<<<<<< HEAD:proyecto/lib/formulario_juego.dart
+=======
+        idVideo: idVideo,
+>>>>>>> f1cbe8f (he añadido las imagenes, falta terminar lo de los errores y mostrar el estado del video en cada momento):proyecto/lib/screens/formulario_juego.dart
       );
       await widget.repository.saveGame(g);
     } else {
@@ -85,6 +103,7 @@ class _FormularioJuegoState extends State<FormularioJuego> {
           estado: estado,
           backgroundImage: background,
           imagenPC: imagen_pc,
+          idVideo: idVideo,
         ),
       );
     }
@@ -241,6 +260,26 @@ class _FormularioJuegoState extends State<FormularioJuego> {
                   decoration: const InputDecoration(labelText: 'Caratula'),
                 ),
               ],
+
+              TextFormField(
+                controller: idVideoCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Enlace de YouTube',
+                ),
+                validator: (enlace) {
+                  if (enlace != null && enlace.trim().isNotEmpty) {
+                    final video = YoutubePlayerController.convertUrlToId(
+                      enlace.trim(),
+                    );
+                    if (video == null) {
+                      return 'No es un enlace de youtube';
+                    } else {
+                      return null;
+                    }
+                  }
+                  return null;
+                },
+              ),
 
               const SizedBox(height: 20),
               FilledButton(onPressed: guardar, child: const Text('Guardar')),

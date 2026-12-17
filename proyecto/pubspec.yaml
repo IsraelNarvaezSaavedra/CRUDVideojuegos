@@ -17,6 +17,7 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.6
   sembast: ^3.10.1
+  youtube_player_flutter: ^10.0.2
 
 dev_dependencies:
   flutter_test:
